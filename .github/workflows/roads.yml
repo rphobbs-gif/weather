@@ -1,0 +1,32 @@
+name: Road reports
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [roads.py, .github/workflows/roads.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency: roads
+jobs:
+  roads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 roads.py out/roads.json
+      - name: Save the reports on the roads-data branch
+        run: |
+          [ -f out/roads.json ] || exit 0
+          cd out
+          git init -q -b roads-data
+          git add roads.json
+          git -c user.name=roads-bot -c user.email=roads-bot@users.noreply.github.com commit -qm "Road reports"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.git" roads-data
+      - name: Keep the schedule from switching itself off
+        run: gh workflow enable roads.yml || true
