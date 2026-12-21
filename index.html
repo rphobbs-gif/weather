@@ -102,6 +102,25 @@ a{color:var(--lake2)}
 .settings label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .settings input{width:110px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
 .btn{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--lake);color:#fff;font-weight:700}
+#roads .lead{font-size:22px;font-weight:700;margin:0 0 12px}
+#roads .lead.bad{color:var(--warn)}
+:root[data-theme=dark] #roads .lead.bad{color:#ff8f96}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #roads .lead.bad{color:#ff8f96}}
+#roads h3{font-size:22px;margin:22px 0 8px}
+.rd{display:grid;gap:10px}
+.ev{background:var(--card);border-radius:14px;border-left:8px solid var(--line);padding:12px 14px;overflow-wrap:anywhere}
+.ev.closure{background:var(--warnbg);border-color:var(--warn)}
+.ev.mid{border-color:var(--sun)}
+.ev strong{display:block;font-size:21px;line-height:1.3}
+.ev .d{color:var(--soft);font-size:17px;margin-top:4px}
+.seg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg:last-child{border-bottom:0}
+.seg b.hard::before{content:"▲ ";color:var(--sun)}
+.seg b.shut{color:var(--warn)}
+.hwy{background:var(--card);border-radius:14px;padding:4px 14px}
+.hwy summary{cursor:pointer;min-height:56px;padding:8px 0;font-weight:700;font-size:21px}
+.hwy summary span{display:block;font-weight:400;font-size:18px;color:var(--soft)}
+.near{background:var(--card);border-radius:14px;padding:2px 14px}
 footer{color:var(--soft);font-size:16px}
 #status{font-weight:700}
 @media(prefers-reduced-motion:no-preference){.mic.listening{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.6}}}
@@ -125,6 +144,7 @@ footer{color:var(--soft);font-size:16px}
  </div>
 </header>
 
+<div id="roadAlert"></div>
 <div id="alerts"></div>
 
 <main>
@@ -136,6 +156,12 @@ footer{color:var(--soft);font-size:16px}
    <div class="hilo" id="hilo"></div>
   </div>
   <div class="stats" id="stats"></div>
+ </div></section>
+
+ <section class="band" id="roads" hidden><div class="wrap">
+  <h2>Roads around Polson</h2>
+  <div id="roadBody"></div>
+  <p class="note">State highways only: county roads and city streets are not reported, and a road missing from this list is not promised to be open. Before a winter trip, dial <a href="tel:511">511</a> or see <a href="https://www.511mt.net/" target="_blank" rel="noopener">Montana's road map</a>.</p>
  </div></section>
 
  <section class="band"><div class="wrap">
@@ -180,7 +206,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Map: Windy.com. Moon: computed on the phone.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Map: Windy.com. Moon: computed on the phone. Version 2, December 2026.</p>
 </div></footer>
 
 <script>
@@ -232,7 +258,7 @@ function status(t){$('status').textContent=t}
 async function getJSON(u,opt){const r=await fetch(u,opt);if(!r.ok)throw new Error(r.status);return r.json()}
 
 async function load(){
- lastLoad=Date.now();status('Loading…');
+ lastLoad=Date.now();status('Loading…');loadRoads();
  const {lat,lon}=loc;
  const fu=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m'+
@@ -345,6 +371,51 @@ function renderAlerts(){
  }
  if(lastAlertErr)h+=`<div class="alert"><div class="wrap">Couldn't check National Weather Service alerts just now.</div></div>`;
  $('alerts').innerHTML=h;
+}
+
+// ---- Roads: GitHub gathers Montana's reports into roads.json several times an hour (see roads.py) ----
+const ROADS_URL='https://raw.githubusercontent.com/rphobbs-gif/weather/roads-data/roads.json';
+let roads=null,roadsErr=false;
+const milesFrom=(a,b)=>{const R=Math.PI/180,h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 7917.6*Math.asin(Math.sqrt(h))};
+const roadsApply=()=>loc.cc==='US'&&milesFrom(DEFAULT,loc)<=100;
+async function loadRoads(){
+ if(!roadsApply()){renderRoads();return}
+ try{roads=await getJSON(ROADS_URL+'?t='+Math.floor(Date.now()/3e5));roadsErr=false}catch(e){roadsErr=true}
+ renderRoads();
+}
+const roadName=r=>/^(US|MT)-\d/.test(r)?'Highway '+r.replace(/^(US|MT)-/,''):/^I-\d/.test(r)?'Interstate '+r.slice(2):/^S-\d/.test(r)?'Secondary '+r.slice(2):r;
+const KIND={closure:'CLOSED',blocked:'Lane blocked',chains:'Chains required',crash:'Crash',warning:'Caution',roadwork:'Road work'};
+const isShut=c=>/closed|impassable/i.test(c),isHard=c=>/ic[ey]|snow|slush|visibility|fog|drift|blizzard|frost|flood|slide|wind/i.test(c);
+function segRow(s,road){const shut=s.c.some(isShut),hard=s.c.some(isHard);
+ return `<div class="seg"><span>${road?roadName(road)+': ':''}${esc(s.name)}</span><b class="${shut?'shut':hard?'hard':''}">${esc(s.c.map((x,i)=>i?x.toLowerCase():x).join(', ')||'No report')}</b></div>`}
+function renderRoads(){
+ const on=roadsApply();$('roads').hidden=!on;$('roadAlert').innerHTML='';if(!on)return;
+ if(!roads){$('roadBody').innerHTML=`<p class="lead">${roadsErr?"Couldn't get the road reports just now. This does not mean the roads are clear.":'Loading road reports…'}</p>`;return}
+ const age=(Date.now()-Date.parse(roads.made))/6e4,old=age>150||roadsErr,ok=roads.ok||{};
+ const evOK=ok.events&&ok.restrictions&&ok.construction;
+ const ev=roads.events||[],C=roads.conditions||{};
+ const segShut=[];for(const r in C)for(const s of C[r])if(s.c.some(isShut))segShut.push({road:r,s});
+ const shut=ev.filter(e=>e.kind==='closure'),n=shut.length+segShut.length;
+ const made=new Date(roads.made).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+ let h='';
+ if(old)h+=`<div class="ev mid" style="margin-bottom:12px"><strong>These reports may be out of date</strong>Last gathered ${esc(made)}. Dial 511 for the latest.</div>`;
+ h+=n?`<p class="lead bad">${n} road closure${n>1?'s':''} reported</p>`:evOK&&ok.conditions?`<p class="lead">No road closures ${old?'in that last report':'reported'}</p>`:'<p class="lead">Some reports are missing, so there may be closures not shown here.</p>';
+ if(n&&!(evOK&&ok.conditions))h+='<p>Some reports are missing, so there may be other closures not shown here.</p>';
+ const card=e=>`<div class="ev ${e.kind==='closure'?'closure':e.kind==='roadwork'?'':'mid'}"><strong>${KIND[e.kind]||'Notice'}: ${esc(roadName(e.road))}</strong>${esc(e.text)}<div class="d">${e.miles<2?'At Polson':`About ${e.miles} miles ${esc(e.dir)} of Polson`} · ${esc(e.place)}</div></div>`;
+ h+='<div class="rd">'+segShut.map(x=>`<div class="ev closure"><strong>CLOSED: ${esc(roadName(x.road))}</strong>${esc(x.s.name)}<div class="d">${esc(x.s.c.join(', '))}</div></div>`).join('')+ev.filter(e=>e.kind!=='roadwork').map(card).join('')+'</div>';
+ const near=[];for(const r in C)for(const s of C[r])if(/polson/i.test(s.name))near.push(segRow(s,r));
+ if(near.length)h+=`<h3>Right around Polson</h3><div class="near">${near.join('')}</div>`;
+ const hw=Object.keys(C).filter(r=>C[r].length);
+ if(hw.length){h+='<h3>By highway</h3><div class="rd">'+hw.map(r=>{const L=C[r],b=L.filter(s=>s.c.some(x=>isHard(x)||isShut(x))).length;
+  return `<details class="hwy"><summary>${esc(roadName(r))}<span>${b?`Winter or hazardous conditions on ${b} of ${L.length} stretches`:`No ice, snow or fog reported on ${L.length} stretches`}</span></summary>${L.map(s=>segRow(s)).join('')}</details>`}).join('')+'</div>'}
+ else if(!ok.conditions)h+='<p>The snow and ice report is not available just now.</p>';
+ const work=ev.filter(e=>e.kind==='roadwork');
+ if(work.length)h+=`<h3>Road work</h3><div class="rd"><details class="hwy"><summary>${work.length} project${work.length>1?'s':''}</summary><div class="rd" style="padding-bottom:12px">${work.map(card).join('')}</div></details></div>`;
+ h+=`<p class="note">Gathered ${esc(made)}.${roads.reported?` Snow and ice report dated ${esc(roads.reported)}; the state updates it about twice a day.`:''}</p>`;
+ $('roadBody').innerHTML=h;
+ // Red banner at the very top: unplanned closures nearby, or any closure on the main highways. Seasonal ones stay in the list.
+ const top=shut.filter(e=>!e.planned||C[e.road]).map(e=>`${roadName(e.road)}, about ${e.miles} miles ${e.dir} of Polson`).concat(segShut.filter(x=>!x.s.c.some(c=>/season/i.test(c))).map(x=>`${roadName(x.road)}: ${x.s.name}`));
+ if(top.length)$('roadAlert').innerHTML=`<div class="alert red"><div class="wrap"><strong>Road closed</strong>${top.map(esc).join('<br>')}<br><a href="#roads">See the road reports</a></div></div>`;
 }
 
 function renderDays(){
