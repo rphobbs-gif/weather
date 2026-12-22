@@ -243,7 +243,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.1, December 2026.</p>
 </div></footer>
 
 <script>
@@ -487,6 +487,23 @@ function showAuMap(k){
  $('auErr').hidden=true;$('auImg').hidden=false;
  $('auImg').src=SWPC+(k==='now'?`images/animations/ovation/${isSouth()?'south':'north'}/latest.jpg`:`experimental/images/aurora_dashboard/${k==='tonight'?'tonights':'tomorrow_nights'}_static_viewline_forecast.png`)+'?t='+Math.floor(Date.now()/6e5);
 }
+// NOAA publishes the forecast twice, as a data file and as a written bulletin. The data file sometimes has a day missing, so each fills the other's gaps.
+function kpFromBulletin(txt){
+ const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],out=[];
+ const iss=txt.match(/:Issued:\s*(\d{4}) (\w{3}) (\d{1,2})/),part=txt.slice(txt.indexOf('Kp index breakdown')),hd=part.match(/\n\s+((?:[A-Z][a-z]{2} \d{1,2}\s+){2,3})/);
+ if(!iss||!hd)return out;
+ const t0=Date.UTC(+iss[1],M.indexOf(iss[2]),+iss[3]);
+ const days=hd[1].trim().match(/[A-Z][a-z]{2} \d{1,2}/g).map(x=>{const [m,d]=x.split(' ');let t=Date.UTC(+iss[1],M.indexOf(m),+d);if(t<t0-15552e6)t=Date.UTC(+iss[1]+1,M.indexOf(m),+d);return t});
+ for(const l of part.matchAll(/^(\d\d)-\d\dUT(.*)$/gm)){const v=l[2].replace(/\(G\d\)/g,'').trim().split(/\s+/).map(Number);days.forEach((d,i)=>{if(isFinite(v[i]))out.push({t:d+ +l[1]*36e5,k:v[i]})})}
+ return out;
+}
+async function kpForecast(){
+ const text=u=>fetch(SWPC+u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+ const [a,b]=await Promise.allSettled([text('products/noaa-planetary-k-index-forecast.json').then(t=>JSON.parse(t).map(x=>({t:Date.parse(x.time_tag+'Z'),k:+x.kp}))),text('text/3-day-forecast.txt').then(kpFromBulletin)]);
+ const m=new Map();for(const r of [b,a])if(r.status==='fulfilled')for(const x of r.value)if(isFinite(x.t)&&isFinite(x.k))m.set(x.t,x);
+ return [...m.values()].sort((x,y)=>x.t-y.t);
+}
+const kpCover=(s,a,b)=>s.reduce((n,x)=>n+Math.max(0,Math.min(b,x.t+108e5)-Math.max(a,x.t)),0)>=(b-a)*.6;
 async function loadAurora(){
  const tk=++auToken,S=isSouth(),nm=S?'Southern lights':'Northern lights';
  $('auName').textContent=nm;$('auBtn').querySelector('b').textContent=nm;$('auPlace').textContent=loc.name;
@@ -494,20 +511,22 @@ async function loadAurora(){
  const need=Math.ceil((64-Math.abs(magLat(loc)))/2.05);
  $('auNeed').textContent=need>9?`${loc.name} is too far from the pole to see them except in the rarest storms.`:need<=1?`${loc.name} is far enough ${S?'south':'north'} that they can show on almost any clear, dark night.`:`From ${loc.name} you generally want ${need} or more.`;
  showAuMap(auMap);
- const [f,n]=await Promise.allSettled([getJSON(SWPC+'products/noaa-planetary-k-index-forecast.json'),getJSON(SWPC+'json/planetary_k_index_1m.json')]);
+ const [f,n]=await Promise.allSettled([kpForecast(),getJSON(SWPC+'json/planetary_k_index_1m.json')]);
  if(tk!==auToken)return;
  const last=n.status==='fulfilled'&&n.value[n.value.length-1];
  if(last&&Date.now()-Date.parse(last.time_tag+'Z')<108e5){const k=+last.estimated_kp;$('auNow').textContent=`Right now the Kp reading is ${k.toFixed(1)} out of 9: ${k<3?'quiet.':k<4?'a little unsettled.':k<5?'active.':'a geomagnetic storm is under way!'}`}
  else $('auNow').textContent="The current reading isn't available.";
  const btn=(t,up)=>{$('auShort').textContent=t;$('auBtn').classList.toggle('up',!!up)};
  if(f.status!=='fulfilled'||!f.value.length){$('auNights').innerHTML='<div class="nt">Couldn\'t get NOAA\'s forecast just now. The maps may still work.</div>';btn('Forecast not available just now');return}
- const slots=f.value.map(x=>({t:Date.parse(x.time_tag+'Z'),k:+x.kp})),sky=[];
+ const slots=f.value,sky=[];
  if(data&&data.hourly.cloud_cover)data.hourly.time.forEach((t,i)=>{const c=data.hourly.cloud_cover[i],v=data.hourly.visibility?data.hourly.visibility[i]:null;if(c!=null)sky.push({t:Date.parse(t+'Z')-(data.utc_offset_seconds||0)*1000,c:v!=null&&v<6562?100:c})});
- let h='',first=null;
+ let h='',first=null,gap=false;
  darkNights().forEach((d,i)=>{
   const s=slots.filter(x=>x.t<d.b&&x.t+108e5>d.a);
-  if(!s.length||s[s.length-1].t+108e5<d.a+(d.b-d.a)*.6)return; // the forecast doesn't reach this far
-  const top=Math.max(...s.map(x=>x.k)),c=auChance(top),tonight=i===0&&d.a-Date.now()<648e5;
+  const tonight=i===0&&d.a-Date.now()<648e5;
+  if(!s.length||d.b>d.a&&!kpCover(s,d.a,d.b)){ // the forecast doesn't reach this far, or has a hole in it
+   if(tonight){gap=true;h+='<div class="nt"><div class="w">Tonight</div><strong>Not known yet</strong>NOAA\'s forecast for tonight is missing just now. Try again in an hour.</div>'}return}
+  const top=Math.max(...s.map(x=>x.k)),c=auChance(top);
   const cl=sky.filter(x=>x.t>=d.a-18e5&&x.t<=d.b+18e5);let sk='Cloud forecast not available.',cloudy=null;
   if(cl.length){const avg=cl.reduce((a,x)=>a+x.c,0)/cl.length,b=cl.reduce((a,x)=>x.c<a.c?x:a);cloudy=b.c>70;
    sk=avg<=30?'Mostly clear sky all night':cloudy?'Cloudy all night, so nothing would show':`Some cloud; clearest around ${auTime(b.t)} (${Math.round(b.c)}% cloud)`}
@@ -516,7 +535,7 @@ async function loadAurora(){
  });
  $('auNights').innerHTML=h||'<div class="nt">It doesn\'t get fully dark here in the next few nights.</div>';
  if(first)btn(`Tonight: ${first.c.t.toLowerCase()}${first.cloudy===true?(first.c.n>=2?', but cloudy':', and cloudy'):first.c.n>=2&&first.cloudy===false?', with a chance of clear sky':''}`,first.c.n>=2&&!first.cloudy);
- else btn(h?'See the coming nights':'No full darkness tonight');
+ else btn(gap?'Tonight: forecast missing just now':h?'See the coming nights':'No full darkness tonight');
 }
 
 function renderDays(){
