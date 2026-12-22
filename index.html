@@ -121,6 +121,21 @@ a{color:var(--lake2)}
 .hwy summary{cursor:pointer;min-height:56px;padding:8px 0;font-weight:700;font-size:21px}
 .hwy summary span{display:block;font-weight:400;font-size:18px;color:var(--soft)}
 .near{background:var(--card);border-radius:14px;padding:2px 14px}
+.aubtn{display:flex;align-items:center;gap:14px;width:100%;max-width:520px;margin-top:14px;min-height:64px;padding:8px 16px;border-radius:14px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;text-align:left}
+.aubtn b{display:block;font-size:21px;line-height:1.2}
+.aubtn span span{font-size:18px;color:#cfe0f2}
+.aubtn.up{background:#0f7a4f;border-color:#7be3b0}
+.aubtn.up span span{color:#fff}
+#aurora{scroll-margin-top:8px}
+.nt{background:var(--card);border-radius:14px;border-left:8px solid var(--line);padding:12px 14px}
+.nt.up{border-color:#1f9d68}
+.nt .w{color:var(--soft)}
+.nt strong{display:block;font-size:26px;line-height:1.2;margin:2px 0}
+.nt .sk{font-weight:700;margin-top:6px}
+.nt .d{color:var(--soft);font-size:17px;margin-top:4px}
+#auImg{display:block;width:100%;max-width:640px;border-radius:14px;background:#000}
+#aurora details{background:var(--card);border-radius:14px;padding:4px 14px;margin-top:14px}
+#aurora summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700}
 footer{color:var(--soft);font-size:16px}
 #status{font-weight:700}
 @media(prefers-reduced-motion:no-preference){.mic.listening{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.6}}}
@@ -141,6 +156,7 @@ footer{color:var(--soft);font-size:16px}
   <div id="msg" role="status"></div>
   <div id="choices"></div>
   <div id="favs"></div>
+  <button type="button" class="aubtn" id="auBtn"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="5"><path d="M7 34c5-10 8 2 14-9s9-3 20-15" stroke="#7be3b0"/><path d="M7 43c6-9 10 1 17-9s9-2 17-12" stroke="#b79bf0"/></svg><span><b>Northern lights</b><span id="auShort">Checking tonight's chances…</span></span></button>
  </div>
 </header>
 
@@ -196,6 +212,27 @@ footer{color:var(--soft);font-size:16px}
   <div class="days" id="days"></div>
  </div></section>
 
+ <section class="band" id="aurora"><div class="wrap">
+  <h2><span id="auName">Northern lights</span> from <span id="auPlace">Polson</span></h2>
+  <p id="auNow">Checking what the sun is up to…</p>
+  <div class="rd" id="auNights"></div>
+  <h3 style="font-size:22px;margin:22px 0 10px">Where they may show</h3>
+  <div class="tabs" id="auTabs">
+   <button data-k="tonight" aria-pressed="true">Tonight</button>
+   <button data-k="tomorrow" aria-pressed="false">Tomorrow night</button>
+   <button data-k="now" aria-pressed="false">Right now</button>
+  </div>
+  <img id="auImg" loading="lazy" alt="Map of where the northern lights may appear">
+  <p id="auErr" hidden>This map isn't available right now.</p>
+  <p class="note">Green is where the lights are likely overhead, and red means strong. They can be seen low in the sky from several hundred miles beyond the green. Pinch the map to zoom in.</p>
+  <details><summary>How to see them</summary>
+   <p id="auHow"></p>
+   <p>Get away from town lights and give your eyes 15 minutes to adjust. The best hours are usually 10 pm to 2 am. A phone's night mode often picks up color that your eyes can't.</p>
+   <p><b>What "Kp" means:</b> a score from 0 to 9 for how stirred up the Earth's magnetic field is. <span id="auNeed"></span></p>
+   <p>Forecasts of the sun are rough, so take this as a hint and not a promise.</p></details>
+  <p><button type="button" class="btn" id="auTop" style="margin-top:14px">Back to the top</button></p>
+ </div></section>
+
  <section class="band settings"><div class="wrap">
   <h2>Settings</h2>
   <form id="setf" style="margin:0">
@@ -206,7 +243,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Map: Windy.com. Moon: computed on the phone. Version 2, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3, December 2026.</p>
 </div></footer>
 
 <script>
@@ -262,16 +299,16 @@ async function load(){
  const {lat,lon}=loc;
  const fu=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m'+
-  '&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m,wind_gusts_10m,pressure_msl'+
+  '&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m,wind_gusts_10m,pressure_msl,cloud_cover,visibility'+
   '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant'+
   '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=7';
  const au=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5&timezone=auto`;
  const nu=`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lon.toFixed(4)}`;
  const [f,a,n]=await Promise.allSettled([getJSON(fu),getJSON(au),loc.cc==='US'?getJSON(nu,{headers:{Accept:'application/geo+json'}}):Promise.resolve(null)]);
- if(f.status!=='fulfilled'){status("Couldn't reach the weather service. Check your connection, then tap Refresh.");$('cond').textContent='No data yet';return}
+ if(f.status!=='fulfilled'){status("Couldn't reach the weather service. Check your connection, then tap Refresh.");$('cond').textContent='No data yet';data=null;loadAurora();return}
  data=f.value;aq=a.status==='fulfilled'?a.value:null;
  const alerts=n.status==='fulfilled'&&n.value?n.value.features||[]:null;
- renderAll(alerts,loc.cc==='US'&&n.status!=='fulfilled');
+ renderAll(alerts,loc.cc==='US'&&n.status!=='fulfilled');loadAurora();
  const t=new Date();status('Updated '+t.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.');
 }
 
@@ -418,6 +455,70 @@ function renderRoads(){
  if(top.length)$('roadAlert').innerHTML=`<div class="alert red"><div class="wrap"><strong>Road closed</strong>${top.map(esc).join('<br>')}<br><a href="#roads">See the road reports</a></div></div>`;
 }
 
+// ---- Northern lights: NOAA's forecast, matched with the clouds and the hours of darkness for this town ----
+const SWPC='https://services.swpc.noaa.gov/';
+let auMap='tonight',auToken=0;
+const magLat=o=>{const r=Math.PI/180,pl=80.8*r,pn=-72.7*r;return Math.asin(Math.sin(o.lat*r)*Math.sin(pl)+Math.cos(o.lat*r)*Math.cos(pl)*Math.cos(o.lon*r-pn))/r};
+const isSouth=()=>magLat(loc)<0;
+function auChance(kp){ // distance, in degrees, from the usual edge of the lights at this Kp
+ const d=Math.abs(magLat(loc))-(66.5-2.05*kp),pole=isSouth()?'south':'north';
+ if(d>=1.5)return{n:4,t:'Excellent',w:'A strong display is possible, perhaps high in the sky.'};
+ if(d>=-0.5)return{n:3,t:'Good',w:`Look to the ${pole}. You may see the lights with your own eyes.`};
+ if(d>=-2.5)return{n:2,t:'Fair',w:`A glow may show low in the ${pole}, from a dark place.`};
+ if(d>=-4.5)return{n:1,t:'Slight',w:`Perhaps a faint glow on the ${pole}ern horizon that only a camera would catch.`};
+ return{n:0,t:'Unlikely',w:'The lights should stay well to the '+pole+' of here.'};
+}
+function sunAlt(ms){ // height of the sun above the horizon, in degrees
+ const r=Math.PI/180,n=ms/864e5+2440587.5-2451545,g=(357.528+.9856003*n)*r,L=280.46+.9856474*n,la=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
+ const ra=Math.atan2(Math.cos(e)*Math.sin(la),Math.cos(la)),de=Math.asin(Math.sin(e)*Math.sin(la)),ha=(280.46062+360.98564737*n+loc.lon)*r-ra;
+ return Math.asin(Math.sin(loc.lat*r)*Math.sin(de)+Math.cos(loc.lat*r)*Math.cos(de)*Math.cos(ha))/r;
+}
+function darkNights(){
+ const out=[],t0=Math.floor(Date.now()/9e5)*9e5;let cur=null;
+ for(let t=t0;t<t0+72*36e5;t+=9e5){const dark=sunAlt(t)<-12;if(dark){if(!cur)cur={a:t};cur.b=t}else if(cur){out.push(cur);cur=null}}
+ if(cur&&!out.length)out.push(cur);
+ return out;
+}
+function auFmt(ms,o){const d=new Date(ms);try{return d.toLocaleString('en-US',{...o,timeZone:data?data.timezone:undefined})}catch(e){return d.toLocaleString('en-US',o)}}
+const auTime=ms=>auFmt(ms,{hour:'numeric',minute:'2-digit'}).toLowerCase();
+function showAuMap(k){
+ const near=['US','CA'].includes(loc.cc);if(!near)k='now';else auMap=k;
+ document.querySelectorAll('#auTabs button').forEach(b=>{b.hidden=!near&&b.dataset.k!=='now';b.setAttribute('aria-pressed',b.dataset.k===k)});
+ $('auErr').hidden=true;$('auImg').hidden=false;
+ $('auImg').src=SWPC+(k==='now'?`images/animations/ovation/${isSouth()?'south':'north'}/latest.jpg`:`experimental/images/aurora_dashboard/${k==='tonight'?'tonights':'tomorrow_nights'}_static_viewline_forecast.png`)+'?t='+Math.floor(Date.now()/6e5);
+}
+async function loadAurora(){
+ const tk=++auToken,S=isSouth(),nm=S?'Southern lights':'Northern lights';
+ $('auName').textContent=nm;$('auBtn').querySelector('b').textContent=nm;$('auPlace').textContent=loc.name;
+ $('auHow').textContent=`Face ${S?'south':'north'}, where you have a clear view down to the horizon.`;
+ const need=Math.ceil((64-Math.abs(magLat(loc)))/2.05);
+ $('auNeed').textContent=need>9?`${loc.name} is too far from the pole to see them except in the rarest storms.`:need<=1?`${loc.name} is far enough ${S?'south':'north'} that they can show on almost any clear, dark night.`:`From ${loc.name} you generally want ${need} or more.`;
+ showAuMap(auMap);
+ const [f,n]=await Promise.allSettled([getJSON(SWPC+'products/noaa-planetary-k-index-forecast.json'),getJSON(SWPC+'json/planetary_k_index_1m.json')]);
+ if(tk!==auToken)return;
+ const last=n.status==='fulfilled'&&n.value[n.value.length-1];
+ if(last&&Date.now()-Date.parse(last.time_tag+'Z')<108e5){const k=+last.estimated_kp;$('auNow').textContent=`Right now the Kp reading is ${k.toFixed(1)} out of 9: ${k<3?'quiet.':k<4?'a little unsettled.':k<5?'active.':'a geomagnetic storm is under way!'}`}
+ else $('auNow').textContent="The current reading isn't available.";
+ const btn=(t,up)=>{$('auShort').textContent=t;$('auBtn').classList.toggle('up',!!up)};
+ if(f.status!=='fulfilled'||!f.value.length){$('auNights').innerHTML='<div class="nt">Couldn\'t get NOAA\'s forecast just now. The maps may still work.</div>';btn('Forecast not available just now');return}
+ const slots=f.value.map(x=>({t:Date.parse(x.time_tag+'Z'),k:+x.kp})),sky=[];
+ if(data&&data.hourly.cloud_cover)data.hourly.time.forEach((t,i)=>{const c=data.hourly.cloud_cover[i],v=data.hourly.visibility?data.hourly.visibility[i]:null;if(c!=null)sky.push({t:Date.parse(t+'Z')-(data.utc_offset_seconds||0)*1000,c:v!=null&&v<6562?100:c})});
+ let h='',first=null;
+ darkNights().forEach((d,i)=>{
+  const s=slots.filter(x=>x.t<d.b&&x.t+108e5>d.a);
+  if(!s.length||s[s.length-1].t+108e5<d.a+(d.b-d.a)*.6)return; // the forecast doesn't reach this far
+  const top=Math.max(...s.map(x=>x.k)),c=auChance(top),tonight=i===0&&d.a-Date.now()<648e5;
+  const cl=sky.filter(x=>x.t>=d.a-18e5&&x.t<=d.b+18e5);let sk='Cloud forecast not available.',cloudy=null;
+  if(cl.length){const avg=cl.reduce((a,x)=>a+x.c,0)/cl.length,b=cl.reduce((a,x)=>x.c<a.c?x:a);cloudy=b.c>70;
+   sk=avg<=30?'Mostly clear sky all night':cloudy?'Cloudy all night, so nothing would show':`Some cloud; clearest around ${auTime(b.t)} (${Math.round(b.c)}% cloud)`}
+  if(tonight)first={c,cloudy};
+  h+=`<div class="nt${c.n>=2&&!cloudy?' up':''}"><div class="w">${tonight?'Tonight':auFmt(d.a-216e5,{weekday:'long'})+' night'}</div><strong>${c.t}</strong>${esc(c.w)}<div class="sk">${esc(sk)}</div><div class="d">Highest Kp expected: ${top.toFixed(1)}. Dark from ${auTime(d.a)} to ${auTime(d.b)}.</div></div>`;
+ });
+ $('auNights').innerHTML=h||'<div class="nt">It doesn\'t get fully dark here in the next few nights.</div>';
+ if(first)btn(`Tonight: ${first.c.t.toLowerCase()}${first.cloudy===true?(first.c.n>=2?', but cloudy':', and cloudy'):first.c.n>=2&&first.cloudy===false?', with a chance of clear sky':''}`,first.c.n>=2&&!first.cloudy);
+ else btn(h?'See the coming nights':'No full darkness tonight');
+}
+
 function renderDays(){
  const d=data.daily,T=threshold;
  $('days').innerHTML=d.time.map((t,k)=>{const [w,ic]=wx(d.weather_code[k]);const gust=d.wind_gusts_10m_max[k],ws=d.wind_speed_10m_max[k];const hot=Math.max(gust||0,ws||0)>=T;
@@ -520,11 +621,19 @@ $('favs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 
 $('thr').value=threshold;
 $('setf').addEventListener('submit',e=>{e.preventDefault();const v=Math.round(+$('thr').value);if(v>=5&&v<=100){threshold=v;store.set('bsw-threshold',v);if(data)renderAll();status('Saved: wind warning at '+v+' mph.')}});
+$('auBtn').addEventListener('click',()=>$('aurora').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+$('auTop').addEventListener('click',()=>window.scrollTo({top:0}));
+$('auTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showAuMap(b.dataset.k)});
+$('auImg').addEventListener('error',()=>{$('auImg').hidden=true;$('auErr').hidden=false});
 $('refresh').addEventListener('click',()=>load());
 setInterval(()=>{if(!document.hidden)load()},15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-lastLoad>10*60*1000)load()});
 
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ // When a new version of the app arrives, show it straight away
+ const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 setMap();load();
 }
 </script>
