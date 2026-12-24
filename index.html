@@ -183,14 +183,15 @@ footer{color:var(--soft);font-size:16px}
  <section class="band"><div class="wrap">
   <h2>Radar and weather map</h2>
   <div class="tabs" id="layers">
-   <button data-o="radar" aria-pressed="true">Radar</button>
+   <button data-o="radar" aria-pressed="true">Radar (past)</button>
+   <button data-o="future" aria-pressed="false">Future radar</button>
    <button data-o="rain" aria-pressed="false">Rain</button>
    <button data-o="snowAccu" aria-pressed="false">Snow</button>
    <button data-o="wind" aria-pressed="false">Wind</button>
    <button data-o="temp" aria-pressed="false">Temperature</button>
   </div>
   <div class="map"><iframe id="map" title="Weather map" loading="lazy"></iframe></div>
-  <p class="note">Radar shows where rain and snow are falling now and in the last hour or two; press play on the map to animate it. The Rain, Snow and Wind layers show the forecast — drag the timeline at the bottom of the map to see what's coming. <a id="bigmap" href="https://www.windy.com" target="_blank" rel="noopener">Open the full-screen map</a></p>
+  <p class="note"><b>Radar (past)</b> shows where rain and snow have actually fallen over the last hour or two; press play to animate it. <b>Future radar</b> shows where rain and snow are forecast to fall over the next two days, drawn like radar: press play, or drag the timeline at the bottom of the map. In the lower 48 states it uses the National Weather Service's fine-detail short-range forecast (HRRR); elsewhere, the European global forecast. The Snow, Wind and Temperature layers work the same way. <a id="bigmap" href="https://www.windy.com" target="_blank" rel="noopener">Open the full-screen map</a></p>
  </div></section>
 
  <section class="band"><div class="wrap">
@@ -243,7 +244,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.1, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.2, December 2026.</p>
 </div></footer>
 
 <script>
@@ -584,9 +585,11 @@ const ro=new ResizeObserver(()=>drawCharts());
 
 function setMap(){
  const {lat,lon}=loc;
- const prod=overlay==='radar'?'radar':'ecmwf';
- $('map').src=`https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&width=650&height=450&zoom=7&level=surface&overlay=${overlay}&product=${prod}&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1`;
- $('bigmap').href=`https://www.windy.com/-${overlay==='radar'?'Weather-radar-radar':overlay}?${overlay},${lat.toFixed(3)},${lon.toFixed(3)},8`;
+ const conus=loc.cc==='US'&&lat>24&&lat<50&&lon>-125.5&&lon<-66;
+ const ov=overlay==='future'?'rain':overlay;
+ const prod=overlay==='radar'?'radar':overlay==='future'&&conus?'hrrrConus':'ecmwf';
+ $('map').src=`https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&width=650&height=450&zoom=7&level=surface&overlay=${ov}&product=${prod}&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1`;
+ $('bigmap').href=`https://www.windy.com/-${overlay==='radar'?'Weather-radar-radar':ov}?${overlay==='future'&&conus?'hrrrConus,':''}${ov},${lat.toFixed(3)},${lon.toFixed(3)},8`;
  document.querySelectorAll('#layers button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===overlay));
 }
 $('layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;overlay=b.dataset.o;setMap()});
