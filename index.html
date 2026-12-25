@@ -101,6 +101,7 @@ a{color:var(--lake2)}
 @media(max-width:600px){.day{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"i n t" "i c c" "x x x"}}
 .settings label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .settings input{width:110px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
+.tl{display:grid;gap:8px}.ln{background:var(--card);border-radius:12px;border-left:12px solid var(--c);padding:10px 14px}.ln summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;min-height:44px;align-items:center}.ln summary::-webkit-details-marker{display:none}.ln b{font-size:20px}.ln .st{font-weight:700}.ln .st.bad{color:var(--warn)}.ln p{margin:8px 0 2px;font-size:17px}
 #london .lead{font-size:22px;font-weight:700;margin:0 0 12px}#london .lead.bad{color:var(--warn)}#london h3{font-size:22px;margin:22px 0 8px}
 .ldnfind{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.ldnfind input{width:130px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
 #awayLinks a{display:inline-flex;align-items:center;min-height:52px;padding:8px 18px;border-radius:12px;background:var(--lake);color:#fff;font-weight:700;text-decoration:none}
@@ -188,6 +189,8 @@ footer{color:var(--soft);font-size:16px}
  <section class="band" id="london" hidden><div class="wrap">
   <h2>Getting around London</h2>
   <div id="ldnBody"><p class="lead">Loading London road and bus news…</p></div>
+  <h3>Underground and trains</h3>
+  <div id="tubeBody"><p class="note">Loading line status…</p></div>
   <h3>Bus notices</h3>
   <label class="ldnfind">Your bus route number <input id="busq" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 148"></label>
   <div class="rd" id="busList"></div>
@@ -264,7 +267,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation; Transport for London. UK warnings: Met Office. Canadian alerts: Environment and Climate Change Canada. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.4, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation; Transport for London. UK warnings: Met Office. Canadian alerts: Environment and Climate Change Canada. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.5, December 2026.</p>
 </div></footer>
 
 <script>
@@ -483,8 +486,21 @@ const LONDON={lat:51.5072,lon:-0.1276};
 let ldnBus=[];
 const ldnApply=()=>loc.cc==='GB'&&milesFrom(LONDON,loc)<=25;
 const compassFrom=(a,b)=>{const R=Math.PI/180,y=Math.sin((b.lon-a.lon)*R)*Math.cos(b.lat*R),x=Math.cos(a.lat*R)*Math.sin(b.lat*R)-Math.sin(a.lat*R)*Math.cos(b.lat*R)*Math.cos((b.lon-a.lon)*R);return['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(Math.atan2(y,x)/R/45+8)%8]};
+const LINECOL={bakerloo:'#B36305',central:'#E32017',circle:'#FFD300',district:'#00782A','hammersmith-city':'#F3A9BB',jubilee:'#A0A5A9',metropolitan:'#9B0056',northern:'#1c1c1c',piccadilly:'#003688',victoria:'#0098D4','waterloo-city':'#95CDBA',dlr:'#00A4A7',elizabeth:'#6950A1',liberty:'#5D6061',lioness:'#FAA61A',mildmay:'#0077AD',suffragette:'#5BBD72',weaver:'#893B67',windrush:'#DC241F'};
+async function loadTube(){
+ let j;try{j=await getJSON('https://api.tfl.gov.uk/Line/Mode/tube,elizabeth-line,dlr,overground/Status')}catch(e){$('tubeBody').innerHTML='<p class="note">Couldn\'t get Underground status just now. <a href="https://tfl.gov.uk/status-updates/" target="_blank" rel="noopener">See TfL live status</a></p>';return}
+ const rank=l=>Math.min(...(l.lineStatuses||[{statusSeverity:10}]).map(s=>s.statusSeverity===10?99:s.statusSeverity));
+ const bad=j.filter(l=>(l.lineStatuses||[]).some(s=>s.statusSeverity!==10));
+ j.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name));
+ const mode={tube:'Underground',dlr:'DLR','elizabeth-line':'Elizabeth line',overground:'Overground'};
+ const row=l=>{const S=l.lineStatuses||[],ok=S.every(s=>s.statusSeverity===10);const words=[...new Set(S.map(s=>s.statusSeverityDescription))].join(', ')||'No report';
+  const reasons=[...new Set(S.map(s=>(s.reason||'').trim()).filter(Boolean))];
+  return `<details class="ln" style="--c:${LINECOL[l.id]||'#888'}"><summary><b>${esc(l.name)}${l.modeName==='overground'?' (Overground)':''}</b><span class="st${ok?'':' bad'}">${esc(words)}</span></summary>${reasons.length?reasons.map(r=>`<p>${esc(r)}</p>`).join(''):'<p>Trains are running normally.</p>'}</details>`};
+ $('tubeBody').innerHTML=`<p class="lead${bad.length?' bad':''}">${bad.length?bad.length+' of '+j.length+' lines have problems':'Good service on all lines'}</p><div class="tl">${j.map(row).join('')}</div><p class="note">Tap a line for details. Lines with problems are listed first.</p>`;
+}
 async function loadLondon(){
  const on=ldnApply();$('london').hidden=!on;if(!on)return;
+ loadTube();
  const [rd,bus]=await Promise.allSettled([getJSON('https://api.tfl.gov.uk/Road/all/Disruption?stripContent=true'),getJSON('https://api.tfl.gov.uk/Line/Mode/bus/Disruption')]);
  const now=Date.now();let h='';
  if(rd.status==='fulfilled'){
