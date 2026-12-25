@@ -101,6 +101,7 @@ a{color:var(--lake2)}
 @media(max-width:600px){.day{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"i n t" "i c c" "x x x"}}
 .settings label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .settings input{width:110px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
+#awayLinks a{display:inline-flex;align-items:center;min-height:52px;padding:8px 18px;border-radius:12px;background:var(--lake);color:#fff;font-weight:700;text-decoration:none}
 .btn{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--lake);color:#fff;font-weight:700}
 #roads .lead{font-size:22px;font-weight:700;margin:0 0 12px}
 #roads .lead.bad{color:var(--warn)}
@@ -174,6 +175,12 @@ footer{color:var(--soft);font-size:16px}
   <div class="stats" id="stats"></div>
  </div></section>
 
+ <section class="band" id="away" hidden><div class="wrap">
+  <h2 id="awayTitle">Roads</h2>
+  <div class="tabs" id="awayLinks"></div>
+  <p class="note" id="awayNote"></p>
+ </div></section>
+
  <section class="band" id="roads" hidden><div class="wrap">
   <h2>Roads around Polson</h2>
   <div id="roadBody"></div>
@@ -244,7 +251,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.2, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.3, December 2026.</p>
 </div></footer>
 
 <script>
@@ -426,7 +433,21 @@ const KIND={closure:'CLOSED',blocked:'Lane blocked',chains:'Chains required',cra
 const isShut=c=>/closed|impassable/i.test(c),isHard=c=>/ic[ey]|snow|slush|visibility|fog|drift|blizzard|frost|flood|slide|wind/i.test(c);
 function segRow(s,road){const shut=s.c.some(isShut),hard=s.c.some(isHard);
  return `<div class="seg"><span>${road?roadName(road)+': ':''}${esc(s.name)}</span><b class="${shut?'shut':hard?'hard':''}">${esc(s.c.map((x,i)=>i?x.toLowerCase():x).join(', ')||'No report')}</b></div>`}
+// ---- Roads elsewhere: link to each state's official road-conditions site, plus a live traffic map of the city ----
+const ROAD511={AL:'https://algotraffic.com',AK:'https://511.alaska.gov',AZ:'https://www.az511.com',AR:'https://www.idrivearkansas.com',CA:'https://quickmap.dot.ca.gov',CO:'https://www.cotrip.org',CT:'https://ctroads.org',DE:'https://deldot.gov/map/',DC:'https://chart.maryland.gov',FL:'https://fl511.com',GA:'https://511ga.org',HI:'https://goakamai.org',ID:'https://511.idaho.gov',IL:'https://www.gettingaroundillinois.com',IN:'https://511in.org',IA:'https://511ia.org',KS:'https://www.kandrive.gov',KY:'https://goky.ky.gov',LA:'https://www.511la.org',ME:'https://newengland511.org',MD:'https://chart.maryland.gov',MA:'https://mass511.com',MI:'https://mdotjboss.state.mi.us/MiDrive/map',MN:'https://511mn.org',MS:'https://www.mdottraffic.com',MO:'https://traveler.modot.org/map/',MT:'https://www.511mt.net/',NE:'https://511.nebraska.gov',NV:'https://www.nvroads.com',NH:'https://newengland511.org',NJ:'https://511nj.org',NM:'https://nmroads.com',NY:'https://511ny.org',NC:'https://drivenc.gov',ND:'https://travel.dot.nd.gov',OH:'https://www.ohgo.com',OK:'https://oktraffic.org',OR:'https://www.tripcheck.com',PA:'https://www.511pa.com',RI:'https://www.dot.ri.gov/travel/',SC:'https://www.511sc.org',SD:'https://www.sd511.org',TN:'https://smartway.tn.gov',TX:'https://drivetexas.org',UT:'https://udottraffic.utah.gov',VT:'https://newengland511.org',VA:'https://www.511virginia.org',WA:'https://wsdot.com/travel/real-time/map/',WV:'https://wv511.org',WI:'https://511wi.gov',WY:'https://www.wyoroad.info'};
+function renderAway(){
+ const on=!roadsApply();$('away').hidden=!on;if(!on)return;
+ const st=loc.cc==='US'?Object.keys(STATES).find(k=>STATES[k]===loc.admin):null,site=st&&ROAD511[st];
+ const traffic=`https://www.google.com/maps/@?api=1&map_action=map&center=${loc.lat.toFixed(4)},${loc.lon.toFixed(4)}&zoom=12&layer=traffic`;
+ $('awayTitle').textContent='Roads around '+loc.name;
+ let h='';
+ if(site)h+=`<a href="${site}" target="_blank" rel="noopener">${esc(STATES[st])} road conditions</a>`;
+ h+=`<a href="${traffic}" target="_blank" rel="noopener">Traffic map of ${esc(loc.name)}</a>`;
+ $('awayLinks').innerHTML=h;
+ $('awayNote').textContent=site?`The first button opens ${st==='DC'?'the Washington, D.C. area':STATES[st]}'s official road site, with closures, crashes, construction and winter conditions; you may need to move its map to ${loc.name}. The second opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures. In the U.S. you can also dial 511 for road reports.`:`This opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures.`;
+}
 function renderRoads(){
+ renderAway();
  const on=roadsApply();$('roads').hidden=!on;$('roadAlert').innerHTML='';if(!on)return;
  if(!roads){$('roadBody').innerHTML=`<p class="lead">${roadsErr?"Couldn't get the road reports just now. This does not mean the roads are clear.":'Loading road reports…'}</p>`;return}
  const age=(Date.now()-Date.parse(roads.made))/6e4,old=age>150||roadsErr,ok=roads.ok||{};
