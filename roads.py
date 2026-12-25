@@ -1,5 +1,6 @@
-"""Collects Montana road reports for Big Sky Weather. GitHub runs this on a schedule (see .github/workflows/roads.yml).
-It reads the Montana Department of Transportation's public files, keeps what is near Polson, and writes roads.json."""
+"""Collects Montana road reports (and British weather warnings) for Big Sky Weather. GitHub runs this on a schedule (see .github/workflows/roads.yml).
+It reads the Montana Department of Transportation's public files, keeps what is near Polson, and writes roads.json.
+It also copies the Met Office's regional weather-warning feeds, which the app cannot read directly from the phone."""
 import html, json, math, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 
@@ -127,6 +128,37 @@ def conditions():
     return (when.group(1).strip() if when else ""), out
 
 
+UK_REGIONS = ["os", "he", "gr", "st", "ta", "dg", "ni", "wl", "nw", "ne", "yh", "wm", "em", "ee", "sw", "se"]
+UK_FEED = "https://weather.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/{}"
+
+
+def uk_warnings():
+    """Met Office severe-weather warnings, region by region (see weather.metoffice.gov.uk/guides/rss)."""
+    out, failed = {}, 0
+    for code in UK_REGIONS:
+        try:
+            feed = get(UK_FEED.format(code))
+        except Exception as e:                   # noqa: BLE001
+            failed += 1
+            print(f"::warning::Met Office {code}: {e}")
+            continue
+        title = re.search(r"<channel>.*?<title>(.*?)</title>", feed, re.S)
+        name = html.unescape(title.group(1)).replace("Met Office warnings for ", "").strip() if title else code
+        items = []
+        for it in re.findall(r"<item>(.*?)</item>", feed, re.S):
+            def tag(t):
+                m = re.search(rf"<{t}>(.*?)</{t}>", it, re.S)
+                v = m.group(1) if m else ""
+                v = re.sub(r"^<!\[CDATA\[|\]\]>$", "", v.strip())
+                return v
+            items.append({"title": plain(html.unescape(tag("title"))).rstrip("."), "text": re.sub(r"\s+([.,;:])", r"\1", plain(html.unescape(tag("description")))),
+                          "link": html.unescape(tag("link")).strip(), "published": tag("pubDate")})
+        out[code] = {"name": name, "items": items}
+    if failed == len(UK_REGIONS):
+        raise ValueError("no Met Office feed could be read")
+    return out
+
+
 def main(path):
     ev, ok, reported, cond = [], {}, "", {}
     for layer in ("events", "restrictions", "construction"):
@@ -142,6 +174,13 @@ def main(path):
     except Exception as e:                       # noqa: BLE001
         ok["conditions"] = False
         print(f"::warning::conditions: {e}")
+    uk = None
+    try:
+        uk = uk_warnings()
+        ok["uk"] = True
+    except Exception as e:                       # noqa: BLE001
+        ok["uk"] = False
+        print(f"::warning::uk: {e}")
     if not any(ok.values()):
         print("Nothing could be read; keeping the previous file.")   # the app shows how old it is
         return
@@ -150,7 +189,7 @@ def main(path):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w") as f:
         json.dump({"made": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "ok": ok,
-                   "events": ev, "reported": reported, "conditions": cond}, f, indent=1)
+                   "events": ev, "reported": reported, "conditions": cond, "uk": uk}, f, indent=1)
     print(f"{len(ev)} reports, {sum(map(len, cond.values()))} stretches of road")
 
 

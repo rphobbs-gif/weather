@@ -101,6 +101,8 @@ a{color:var(--lake2)}
 @media(max-width:600px){.day{grid-template-columns:56px minmax(0,1fr) auto;grid-template-areas:"i n t" "i c c" "x x x"}}
 .settings label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .settings input{width:110px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
+#london .lead{font-size:22px;font-weight:700;margin:0 0 12px}#london .lead.bad{color:var(--warn)}#london h3{font-size:22px;margin:22px 0 8px}
+.ldnfind{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.ldnfind input{width:130px;min-height:52px;border-radius:10px;border:2px solid var(--line);padding:0 10px;font-size:20px;background:var(--bg)}
 #awayLinks a{display:inline-flex;align-items:center;min-height:52px;padding:8px 18px;border-radius:12px;background:var(--lake);color:#fff;font-weight:700;text-decoration:none}
 .btn{min-height:52px;padding:0 20px;border-radius:12px;border:0;background:var(--lake);color:#fff;font-weight:700}
 #roads .lead{font-size:22px;font-weight:700;margin:0 0 12px}
@@ -162,6 +164,7 @@ footer{color:var(--soft);font-size:16px}
 </header>
 
 <div id="roadAlert"></div>
+<div id="ukAlert"></div>
 <div id="alerts"></div>
 
 <main>
@@ -179,6 +182,15 @@ footer{color:var(--soft);font-size:16px}
   <h2 id="awayTitle">Roads</h2>
   <div class="tabs" id="awayLinks"></div>
   <p class="note" id="awayNote"></p>
+ </div></section>
+
+ <section class="band" id="london" hidden><div class="wrap">
+  <h2>Getting around London</h2>
+  <div id="ldnBody"><p class="lead">Loading London road and bus news…</p></div>
+  <h3>Bus notices</h3>
+  <label class="ldnfind">Your bus route number <input id="busq" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 148"></label>
+  <div class="rd" id="busList"></div>
+  <p class="note">Road news covers Transport for London's main roads and is filtered to about 5 miles around the city you chose. Data: Transport for London open data. <a href="https://tfl.gov.uk/status-updates/" target="_blank" rel="noopener">TfL live status</a></p>
  </div></section>
 
  <section class="band" id="roads" hidden><div class="wrap">
@@ -251,7 +263,7 @@ footer{color:var(--soft);font-size:16px}
 
 <footer class="band"><div class="wrap">
  <p><span id="status">Loading…</span> <button class="btn" id="refresh" type="button">Refresh</button></p>
- <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.3, December 2026.</p>
+ <p>Forecasts: Open-Meteo.com. Warnings: U.S. National Weather Service (U.S. locations only). Roads: Montana Department of Transportation; Transport for London. UK warnings: Met Office. Northern lights: NOAA Space Weather Prediction Center. Map: Windy.com. Moon: computed on the phone. Version 3.4, December 2026.</p>
 </div></footer>
 
 <script>
@@ -303,7 +315,7 @@ function status(t){$('status').textContent=t}
 async function getJSON(u,opt){const r=await fetch(u,opt);if(!r.ok)throw new Error(r.status);return r.json()}
 
 async function load(){
- lastLoad=Date.now();status('Loading…');loadRoads();
+ lastLoad=Date.now();status('Loading…');loadRoads();loadLondon();
  const {lat,lon}=loc;
  const fu=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
   '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m'+
@@ -424,7 +436,7 @@ let roads=null,roadsErr=false;
 const milesFrom=(a,b)=>{const R=Math.PI/180,h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 7917.6*Math.asin(Math.sqrt(h))};
 const roadsApply=()=>loc.cc==='US'&&milesFrom(DEFAULT,loc)<=100;
 async function loadRoads(){
- if(!roadsApply()){renderRoads();return}
+ if(!roadsApply()&&loc.cc!=='GB'){renderRoads();return}
  try{roads=await getJSON(ROADS_URL+'?t='+Math.floor(Date.now()/3e5));roadsErr=false}catch(e){roadsErr=true}
  renderRoads();
 }
@@ -435,6 +447,51 @@ function segRow(s,road){const shut=s.c.some(isShut),hard=s.c.some(isHard);
  return `<div class="seg"><span>${road?roadName(road)+': ':''}${esc(s.name)}</span><b class="${shut?'shut':hard?'hard':''}">${esc(s.c.map((x,i)=>i?x.toLowerCase():x).join(', ')||'No report')}</b></div>`}
 // ---- Roads elsewhere: link to each state's official road-conditions site, plus a live traffic map of the city ----
 const ROAD511={AL:'https://algotraffic.com',AK:'https://511.alaska.gov',AZ:'https://www.az511.com',AR:'https://www.idrivearkansas.com',CA:'https://quickmap.dot.ca.gov',CO:'https://www.cotrip.org',CT:'https://ctroads.org',DE:'https://deldot.gov/map/',DC:'https://chart.maryland.gov',FL:'https://fl511.com',GA:'https://511ga.org',HI:'https://goakamai.org',ID:'https://511.idaho.gov',IL:'https://www.gettingaroundillinois.com',IN:'https://511in.org',IA:'https://511ia.org',KS:'https://www.kandrive.gov',KY:'https://goky.ky.gov',LA:'https://www.511la.org',ME:'https://newengland511.org',MD:'https://chart.maryland.gov',MA:'https://mass511.com',MI:'https://mdotjboss.state.mi.us/MiDrive/map',MN:'https://511mn.org',MS:'https://www.mdottraffic.com',MO:'https://traveler.modot.org/map/',MT:'https://www.511mt.net/',NE:'https://511.nebraska.gov',NV:'https://www.nvroads.com',NH:'https://newengland511.org',NJ:'https://511nj.org',NM:'https://nmroads.com',NY:'https://511ny.org',NC:'https://drivenc.gov',ND:'https://travel.dot.nd.gov',OH:'https://www.ohgo.com',OK:'https://oktraffic.org',OR:'https://www.tripcheck.com',PA:'https://www.511pa.com',RI:'https://www.dot.ri.gov/travel/',SC:'https://www.511sc.org',SD:'https://www.sd511.org',TN:'https://smartway.tn.gov',TX:'https://drivetexas.org',UT:'https://udottraffic.utah.gov',VT:'https://newengland511.org',VA:'https://www.511virginia.org',WA:'https://wsdot.com/travel/real-time/map/',WV:'https://wv511.org',WI:'https://511wi.gov',WY:'https://www.wyoroad.info'};
+const UKROADS={England:['England motorways (National Highways)','https://nationalhighways.co.uk/roads-and-travel/live-travel-updates/'],Wales:['Wales main roads (Traffic Wales)','https://traffic.wales/'],Scotland:['Scotland main roads (Traffic Scotland)','https://trafficscotland.org/'],'Northern Ireland':['Northern Ireland roads (TrafficWatchNI)','https://www.trafficwatchni.com/']};
+// Met Office regions: a rough centre for each, so the app can pick the region nearest the chosen place
+const UKREG={os:[59.6,-2.0],he:[57.6,-5.0],gr:[57.2,-2.6],st:[55.8,-4.8],ta:[56.4,-3.5],dg:[55.4,-3.2],ni:[54.6,-6.7],wl:[52.3,-3.7],nw:[53.9,-2.7],ne:[54.9,-1.8],yh:[53.9,-1.2],wm:[52.5,-2.2],em:[52.9,-0.9],ee:[52.3,0.6],sw:[50.9,-3.6],se:[51.3,-0.5]};
+function ukRegion(){let best=null,bd=1e9;for(const k in UKREG){const d=milesFrom({lat:UKREG[k][0],lon:UKREG[k][1]},loc);if(d<bd){bd=d;best=k}}return best}
+function renderUK(){
+ $('ukAlert').innerHTML='';if(loc.cc!=='GB')return;
+ if(!roads||!roads.uk){if(roadsErr||roads)$('ukAlert').innerHTML=`<div class="alert"><div class="wrap">Couldn't check Met Office weather warnings just now. <a href="https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings" target="_blank" rel="noopener">See the Met Office warnings page</a></div></div>`;return}
+ const r=roads.uk[ukRegion()];if(!r)return;
+ const age=(Date.now()-Date.parse(roads.made))/6e4,old=age>150?` (checked ${Math.round(age/60)} hours ago)`:'';
+ if(!r.items.length){$('ukAlert').innerHTML=`<div class="alert"><div class="wrap">No Met Office weather warnings for ${esc(r.name)}${old}.</div></div>`;return}
+ $('ukAlert').innerHTML=r.items.map(w=>{const red=/^(Red|Amber)/i.test(w.title);const link=/^https:\/\/[a-z.]*metoffice\.gov\.uk\//.test(w.link)?w.link:'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings';
+  return `<div class="alert ${red?'red':'amber'}"><div class="wrap"><strong>${esc(w.title||'Met Office warning')}</strong>${esc(w.text)}${old?esc(old):''} <a href="${esc(link)}" target="_blank" rel="noopener">Full warning from the Met Office</a></div></div>`}).join('');
+}
+const LONDON={lat:51.5072,lon:-0.1276};
+let ldnBus=[];
+const ldnApply=()=>loc.cc==='GB'&&milesFrom(LONDON,loc)<=25;
+const compassFrom=(a,b)=>{const R=Math.PI/180,y=Math.sin((b.lon-a.lon)*R)*Math.cos(b.lat*R),x=Math.cos(a.lat*R)*Math.sin(b.lat*R)-Math.sin(a.lat*R)*Math.cos(b.lat*R)*Math.cos((b.lon-a.lon)*R);return['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(Math.atan2(y,x)/R/45+8)%8]};
+async function loadLondon(){
+ const on=ldnApply();$('london').hidden=!on;if(!on)return;
+ const [rd,bus]=await Promise.allSettled([getJSON('https://api.tfl.gov.uk/Road/all/Disruption?stripContent=true'),getJSON('https://api.tfl.gov.uk/Line/Mode/bus/Disruption')]);
+ const now=Date.now();let h='';
+ if(rd.status==='fulfilled'){
+  const list=rd.value.map(d=>{let p=null;try{const c=JSON.parse(d.point);p={lon:+c[0],lat:+c[1]}}catch(e){}return {d,p}}).filter(x=>x.p&&isFinite(x.p.lat))
+   .map(x=>({...x,mi:milesFrom(loc,x.p)})).filter(x=>x.mi<=5)
+   .filter(x=>{const s=Date.parse(x.d.startDateTime),e=Date.parse(x.d.endDateTime);return !(s>now)&&!(e<now)});
+  const big=list.filter(x=>/Serious|Severe|Moderate/.test(x.d.severity)).sort((a,b)=>(a.d.severity==='Moderate')-(b.d.severity==='Moderate')||a.mi-b.mi);
+  const small=list.filter(x=>!big.includes(x));
+  const card=x=>{const shut=x.d.hasClosures===true||/Serious|Severe/.test(x.d.severity);
+   return `<div class="ev ${shut?'closure':'mid'}"><strong>${esc(x.d.category||'Disruption')}: ${esc((x.d.location||'').replace(/\s*\(\w+\s*\)/,'').replace(/\b([A-Z])([A-Z']+)\b/g,(m,f,r)=>f+r.toLowerCase()))}</strong>${esc(x.d.comments||'')} ${esc(x.d.currentUpdate||'')}<div class="d">${x.mi<0.5?'Right near '+esc(loc.name):'About '+x.mi.toFixed(1)+' miles '+compassFrom(loc,x.p)} · ${esc(x.d.severity||'')}</div></div>`};
+  h+=big.length?`<p class="lead bad">${big.length} road problem${big.length>1?'s':''} within 5 miles</p><div class="rd">${big.map(card).join('')}</div>`:'<p class="lead">No serious road problems reported within 5 miles</p>';
+  if(small.length)h+=`<h3>Minor roadworks and notices</h3><div class="rd"><details class="hwy"><summary>${small.length} minor item${small.length>1?'s':''}</summary><div class="rd" style="padding-bottom:12px">${small.sort((a,b)=>a.mi-b.mi).map(card).join('')}</div></details></div>`;
+ }else h+=`<p class="lead">Couldn't get London road news just now. This does not mean the roads are clear.</p>`;
+ $('ldnBody').innerHTML=h;
+ ldnBus=bus.status==='fulfilled'?bus.value.map(b=>b.description||'').filter(Boolean):null;
+ renderBus();
+}
+function renderBus(){
+ if(ldnBus===null){$('busList').innerHTML='<p class="note">Couldn\'t get bus notices just now.</p>';return}
+ const q=$('busq').value.trim().toUpperCase();
+ const re=q?new RegExp('(^|[^A-Z0-9])'+q.replace(/[^A-Z0-9]/g,'')+'([^A-Z0-9]|$)'):null;
+ const L=re?ldnBus.filter(t=>re.test(t.toUpperCase())):ldnBus;
+ $('busList').innerHTML=q?(L.length?L.map(t=>`<div class="ev">${esc(t)}</div>`).join(''):`<p class="note">No notices mention route ${esc(q)} right now.</p>`)
+  :`<details class="hwy"><summary>${ldnBus.length} notice${ldnBus.length===1?'':'s'} across London<span>Type your route number above to see only yours</span></summary><div class="rd" style="padding-bottom:12px">${L.map(t=>`<div class="ev">${esc(t)}</div>`).join('')}</div></details>`;
+}
+$('busq').addEventListener('input',renderBus);
 function renderAway(){
  const on=!roadsApply();$('away').hidden=!on;if(!on)return;
  const st=loc.cc==='US'?Object.keys(STATES).find(k=>STATES[k]===loc.admin):null,site=st&&ROAD511[st];
@@ -442,12 +499,14 @@ function renderAway(){
  $('awayTitle').textContent='Roads around '+loc.name;
  let h='';
  if(site)h+=`<a href="${site}" target="_blank" rel="noopener">${esc(STATES[st])} road conditions</a>`;
+ const uk=loc.cc==='GB'&&UKROADS[loc.admin];
+ if(uk)h+=`<a href="${uk[1]}" target="_blank" rel="noopener">${esc(uk[0])}</a>`;
  h+=`<a href="${traffic}" target="_blank" rel="noopener">Traffic map of ${esc(loc.name)}</a>`;
  $('awayLinks').innerHTML=h;
- $('awayNote').textContent=site?`The first button opens ${st==='DC'?'the Washington, D.C. area':STATES[st]}'s official road site, with closures, crashes, construction and winter conditions; you may need to move its map to ${loc.name}. The second opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures. In the U.S. you can also dial 511 for road reports.`:`This opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures.`;
+ $('awayNote').textContent=uk?`The first button opens the official site for main roads in ${loc.admin}: motorways and major routes, with closures, roadworks and incidents. The second opens a live traffic map centered on ${loc.name}.`:site?`The first button opens ${st==='DC'?'the Washington, D.C. area':STATES[st]}'s official road site, with closures, crashes, construction and winter conditions; you may need to move its map to ${loc.name}. The second opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures. In the U.S. you can also dial 511 for road reports.`:`This opens a live traffic map centered on ${loc.name}, showing slowdowns and many closures.`;
 }
 function renderRoads(){
- renderAway();
+ renderAway();renderUK();
  const on=roadsApply();$('roads').hidden=!on;$('roadAlert').innerHTML='';if(!on)return;
  if(!roads){$('roadBody').innerHTML=`<p class="lead">${roadsErr?"Couldn't get the road reports just now. This does not mean the roads are clear.":'Loading road reports…'}</p>`;return}
  const age=(Date.now()-Date.parse(roads.made))/6e4,old=age>150||roadsErr,ok=roads.ok||{};
