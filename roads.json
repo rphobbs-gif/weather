@@ -1,0 +1,309 @@
+{
+ "made": "2026-12-26T16:33:49Z",
+ "ok": {
+  "events": true,
+  "restrictions": true,
+  "construction": true,
+  "conditions": true,
+  "uk": true
+ },
+ "events": [
+  {
+   "road": "MT-200",
+   "place": "MT-200 from MP 4.0 to 5.0",
+   "kind": "warning",
+   "planned": false,
+   "text": "Animals until further notice. WATCH FOR ANIMALS AROUND MM 4-5.",
+   "miles": 58,
+   "dir": "south",
+   "since": 1794285307
+  },
+  {
+   "road": "MT-82",
+   "place": "MT-82 from MP 4.5 to 6.9",
+   "kind": "roadwork",
+   "planned": true,
+   "text": "Road construction with flaggers, signal lights, and speed limit 35 mph until 6:00 PM Saturday, October 30, 2027. Flathead River/Sportsman Bridge Project -Crews will be on site Monday through Friday, from 7 am to 6 pm. Preparation for the Bridge & Road Construction are underway. All work is dependent on the weather and other unforeseen factors. Please slow down and watch for workers and equipment entering/exiting the project area. River Traffic: Once barges are in place and bridge construction begins, the waterway will remain open. Boaters are advised to use caution, especially during working hours.",
+   "miles": 28,
+   "dir": "north",
+   "since": 1794285307
+  },
+  {
+   "road": "I-90",
+   "place": "I-90 from MP 66.1 to 66.4",
+   "kind": "roadwork",
+   "planned": true,
+   "text": "Road construction until 5:00 PM Saturday, October 30, 2027. WATCH FOR WORKERS IN AREA NO TRAFFIC RESTRICTIONS AT THIS TIME Bridge replacement across the Clark Fork River including grading and plant mix bituminous surfacing and crossovers on the Clark Fork/Old Hwy 10 Bridges project in Mineral County, west of Alberton. The project is located on westbound I-90 and includes the following locations: From approximately RP 66.1 to 66.4, work involves removing and replacing the existing westbound I-90 bridge over the Clark Fork River, and at approximately RP 65.5, work involves removing existing paint, removing and repairing pack rust, and painting all steel elements in Spans 5 and 6 of the westbound I-90 bridge over Old Hwy 10.",
+   "miles": 52,
+   "dir": "southwest",
+   "since": 1794771434
+  }
+ ],
+ "reported": "December 26, 2026 9:30 AM",
+ "conditions": {
+  "US-93": [
+   {
+    "name": "Wye to Evaro Hill",
+    "c": [
+     "Dry"
+    ]
+   },
+   {
+    "name": "Arlee to junction MT-200 at Ravalli",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Evaro to Arlee",
+    "c": [
+     "Dry"
+    ]
+   },
+   {
+    "name": "North of St. Ignatius to Ronan",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Ravalli to St Ignatius",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Ronan to south of Polson",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Polson to Jette Hill",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Jette Hill north of Polson",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Jette Hill to Elmo",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Elmo to MT-82",
+    "c": [
+     "Icy"
+    ]
+   },
+   {
+    "name": "MT-82 to the Armory",
+    "c": [
+     "Icy patches"
+    ]
+   },
+   {
+    "name": "The Armory to Whitefish",
+    "c": [
+     "Icy patches"
+    ]
+   },
+   {
+    "name": "Whitefish to Stryker",
+    "c": [
+     "Slush"
+    ]
+   },
+   {
+    "name": "Stryker to Canada",
+    "c": [
+     "Icy patches"
+    ]
+   }
+  ],
+  "MT-35": [
+   {
+    "name": "Polson to Yellow Bay",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Yellow Bay to Bigfork",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Bigfork to Kalispell",
+    "c": [
+     "Wet"
+    ]
+   }
+  ],
+  "MT-28": [
+   {
+    "name": "The junction with MT-200 to 10 miles north",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Lonepine to Elmo",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Rainbow Lake to Lonepine",
+    "c": [
+     "Wet"
+    ]
+   }
+  ],
+  "I-90": [
+   {
+    "name": "Lookout Pass to Taft",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Taft to Haugan",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Haugan to St Regis",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "St. Regis to Superior",
+    "c": [
+     "Dense fog",
+     "Wet"
+    ]
+   },
+   {
+    "name": "Superior to Tarkio",
+    "c": [
+     "Dense fog",
+     "Wet"
+    ]
+   },
+   {
+    "name": "Tarkio to Alberton",
+    "c": [
+     "Dense fog",
+     "Dry"
+    ]
+   },
+   {
+    "name": "Frenchtown to Bonner",
+    "c": [
+     "Dry"
+    ]
+   },
+   {
+    "name": "Alberton to Frenchtown",
+    "c": [
+     "Dense fog",
+     "Dry"
+    ]
+   },
+   {
+    "name": "Bonner junction to Beavertail",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Beavertail to Bearmouth Interchange",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Bearmouth Interchange to Drummond",
+    "c": [
+     "Wet"
+    ]
+   }
+  ]
+ },
+ "uk": {
+  "os": {
+   "name": "Orkney & Shetland",
+   "items": []
+  },
+  "he": {
+   "name": "Highlands & Eilean Siar",
+   "items": []
+  },
+  "gr": {
+   "name": "Grampian",
+   "items": []
+  },
+  "st": {
+   "name": "Strathclyde",
+   "items": []
+  },
+  "ta": {
+   "name": "Central, Tayside & Fife",
+   "items": []
+  },
+  "dg": {
+   "name": "Dumfries, Galloway, Lothian & Borders",
+   "items": []
+  },
+  "ni": {
+   "name": "Northern Ireland",
+   "items": []
+  },
+  "wl": {
+   "name": "Wales",
+   "items": []
+  },
+  "nw": {
+   "name": "North West England",
+   "items": []
+  },
+  "ne": {
+   "name": "North East England",
+   "items": []
+  },
+  "yh": {
+   "name": "Yorkshire & Humber",
+   "items": []
+  },
+  "wm": {
+   "name": "West Midlands",
+   "items": []
+  },
+  "em": {
+   "name": "East Midlands",
+   "items": []
+  },
+  "ee": {
+   "name": "East of England",
+   "items": []
+  },
+  "sw": {
+   "name": "South West England",
+   "items": []
+  },
+  "se": {
+   "name": "London & South East England",
+   "items": []
+  }
+ }
+}
