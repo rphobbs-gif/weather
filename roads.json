@@ -1,0 +1,415 @@
+{
+ "made": "2027-01-02T07:16:27Z",
+ "ok": {
+  "events": true,
+  "restrictions": true,
+  "construction": true,
+  "conditions": true,
+  "uk": true
+ },
+ "events": [
+  {
+   "road": "MT-200",
+   "place": "MT-200 from MP 4.0 to 5.0",
+   "kind": "warning",
+   "planned": false,
+   "text": "Animals until further notice. WATCH FOR ANIMALS AROUND MM 4-5.",
+   "miles": 58,
+   "dir": "south",
+   "since": 1794285307
+  },
+  {
+   "road": "MT-82",
+   "place": "MT-82 from MP 4.5 to 6.9",
+   "kind": "roadwork",
+   "planned": true,
+   "text": "Road construction with flaggers, signal lights, and speed limit 35 mph until 6:00 PM Saturday, October 30, 2027. Flathead River/Sportsman Bridge Project -Crews will be on site Monday through Friday, from 7 am to 6 pm. Preparation for the Bridge & Road Construction are underway. All work is dependent on the weather and other unforeseen factors. Please slow down and watch for workers and equipment entering/exiting the project area. River Traffic: Once barges are in place and bridge construction begins, the waterway will remain open. Boaters are advised to use caution, especially during working hours.",
+   "miles": 28,
+   "dir": "north",
+   "since": 1794285307
+  },
+  {
+   "road": "I-90",
+   "place": "I-90 from MP 66.1 to 66.4",
+   "kind": "roadwork",
+   "planned": true,
+   "text": "Road construction until 5:00 PM Saturday, October 30, 2027. WATCH FOR WORKERS IN AREA NO TRAFFIC RESTRICTIONS AT THIS TIME Bridge replacement across the Clark Fork River including grading and plant mix bituminous surfacing and crossovers on the Clark Fork/Old Hwy 10 Bridges project in Mineral County, west of Alberton. The project is located on westbound I-90 and includes the following locations: From approximately RP 66.1 to 66.4, work involves removing and replacing the existing westbound I-90 bridge over the Clark Fork River, and at approximately RP 65.5, work involves removing existing paint, removing and repairing pack rust, and painting all steel elements in Spans 5 and 6 of the westbound I-90 bridge over Old Hwy 10.",
+   "miles": 52,
+   "dir": "southwest",
+   "since": 1794771434
+  }
+ ],
+ "reported": "January 2, 2027 12:10 AM",
+ "conditions": {
+  "US-93": [
+   {
+    "name": "Wye to Evaro Hill",
+    "c": [
+     "Snow",
+     "Slush"
+    ]
+   },
+   {
+    "name": "Arlee to junction MT-200 at Ravalli",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Evaro to Arlee",
+    "c": [
+     "Slush",
+     "Snow"
+    ]
+   },
+   {
+    "name": "North of St. Ignatius to Ronan",
+    "c": [
+     "Dry"
+    ]
+   },
+   {
+    "name": "Ravalli to St Ignatius",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Ronan to south of Polson",
+    "c": [
+     "Dry"
+    ]
+   },
+   {
+    "name": "Polson to Jette Hill",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Jette Hill north of Polson",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Jette Hill to Elmo",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Elmo to MT-82",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "MT-82 to the Armory",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "The Armory to Whitefish",
+    "c": [
+     "Slush"
+    ]
+   },
+   {
+    "name": "Whitefish to Stryker",
+    "c": [
+     "Slush"
+    ]
+   },
+   {
+    "name": "Stryker to Canada",
+    "c": [
+     "Wet"
+    ]
+   }
+  ],
+  "MT-35": [
+   {
+    "name": "Polson to Yellow Bay",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Yellow Bay to Bigfork",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Bigfork to Kalispell",
+    "c": [
+     "Wet"
+    ]
+   }
+  ],
+  "MT-28": [
+   {
+    "name": "The junction with MT-200 to 10 miles north",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Lonepine to Elmo",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Rainbow Lake to Lonepine",
+    "c": [
+     "Wet"
+    ]
+   }
+  ],
+  "I-90": [
+   {
+    "name": "Lookout Pass to Taft",
+    "c": [
+     "Icy patches"
+    ]
+   },
+   {
+    "name": "Taft to Haugan",
+    "c": [
+     "Icy patches"
+    ]
+   },
+   {
+    "name": "Haugan to St Regis",
+    "c": [
+     "Icy patches"
+    ]
+   },
+   {
+    "name": "St. Regis to Superior",
+    "c": [
+     "Snow covered",
+     "Snow"
+    ]
+   },
+   {
+    "name": "Superior to Tarkio",
+    "c": [
+     "Snow",
+     "Snow covered"
+    ]
+   },
+   {
+    "name": "Tarkio to Alberton",
+    "c": [
+     "Snow covered"
+    ]
+   },
+   {
+    "name": "Frenchtown to Bonner",
+    "c": [
+     "Wet",
+     "Snow"
+    ]
+   },
+   {
+    "name": "Alberton to Frenchtown",
+    "c": [
+     "Snow covered"
+    ]
+   },
+   {
+    "name": "Bonner junction to Beavertail",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Beavertail to Bearmouth Interchange",
+    "c": [
+     "Wet"
+    ]
+   },
+   {
+    "name": "Bearmouth Interchange to Drummond",
+    "c": [
+     "Wet"
+    ]
+   }
+  ]
+ },
+ "uk": {
+  "os": {
+   "name": "Orkney & Shetland",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Orkney & Shetland",
+     "text": "Yellow warning of ice affecting Orkney & Shetland: Orkney Islands, Shetland Islands valid from 1600 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=f66f3133-afe2-4f9b-ac62-26a74783bbb2&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "he": {
+   "name": "Highlands & Eilean Siar",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Highlands & Eilean Siar",
+     "text": "Yellow warning of ice affecting Highlands & Eilean Siar: Na h-Eileanan Siar, Highland valid from 1600 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=f66f3133-afe2-4f9b-ac62-26a74783bbb2&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "gr": {
+   "name": "Grampian",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Grampian",
+     "text": "Yellow warning of ice affecting Grampian: Aberdeen, Aberdeenshire, Moray valid from 1600 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=f66f3133-afe2-4f9b-ac62-26a74783bbb2&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "st": {
+   "name": "Strathclyde",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Strathclyde",
+     "text": "Yellow warning of ice affecting Strathclyde: Argyll and Bute, Inverclyde, North Ayrshire, West Dunbartonshire valid from 1600 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=f66f3133-afe2-4f9b-ac62-26a74783bbb2&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "ta": {
+   "name": "Central, Tayside & Fife",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Central, Tayside & Fife",
+     "text": "Yellow warning of ice affecting Central, Tayside & Fife: Angus, Perth and Kinross, Stirling valid from 1600 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=f66f3133-afe2-4f9b-ac62-26a74783bbb2&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "dg": {
+   "name": "Dumfries, Galloway, Lothian & Borders",
+   "items": []
+  },
+  "ni": {
+   "name": "Northern Ireland",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Northern Ireland",
+     "text": "Yellow warning of ice affecting Northern Ireland: County Antrim, County Armagh, County Down, County Fermanagh, County Londonderry, County Tyrone valid from 1800 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=ac5cb89b-f68a-4c30-83d1-42aa38a9b33f&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "wl": {
+   "name": "Wales",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Wales",
+     "text": "Yellow warning of ice affecting Wales: Blaenau Gwent, Bridgend, Caerphilly, Cardiff, Carmarthenshire, Ceredigion, Conwy, Denbighshire, Flintshire, Gwynedd, Isle of Anglesey, Merthyr Tydfil, Monmouthshire, Neath Port Talbot, Newport, Powys, Rhondda Cynon Taf, Swansea, Torfaen, Vale of Glamorgan, Wrexham valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "nw": {
+   "name": "North West England",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting North West England",
+     "text": "Yellow warning of ice affecting North West England: Blackburn with Darwen, Blackpool, Cheshire East, Cheshire West and Chester, Greater Manchester, Halton, Lancashire, Merseyside, Warrington valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "ne": {
+   "name": "North East England",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting North East England",
+     "text": "Yellow warning of ice affecting North East England: Darlington, Durham, Gateshead, Hartlepool, Middlesbrough, Newcastle upon Tyne, North Tyneside, Northumberland, Redcar and Cleveland, South Tyneside, Stockton-on-Tees, Sunderland valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "yh": {
+   "name": "Yorkshire & Humber",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting Yorkshire & Humber",
+     "text": "Yellow warning of ice affecting Yorkshire & Humber: East Riding of Yorkshire, Kingston upon Hull, North East Lincolnshire, North Lincolnshire, North Yorkshire, York valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "wm": {
+   "name": "West Midlands",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting West Midlands",
+     "text": "Yellow warning of ice affecting West Midlands: Herefordshire, Shropshire, Staffordshire, Stoke-on-Trent, Telford and Wrekin, Warwickshire, West Midlands Conurbation, Worcestershire valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "em": {
+   "name": "East Midlands",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting East Midlands",
+     "text": "Yellow warning of ice affecting East Midlands: Derbyshire, Leicestershire, Lincolnshire, Northamptonshire valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "ee": {
+   "name": "East of England",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting East of England",
+     "text": "Yellow warning of ice affecting East of England: Central Bedfordshire, Hertfordshire, Norfolk valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "sw": {
+   "name": "South West England",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting South West England",
+     "text": "Yellow warning of ice affecting South West England: Bath and North East Somerset, Bournemouth Christchurch and Poole, Bristol, Cornwall, Devon, Dorset, Gloucestershire, North Somerset, Plymouth, Somerset, South Gloucestershire, Swindon, Torbay, Wiltshire valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  },
+  "se": {
+   "name": "London & South East England",
+   "items": [
+    {
+     "title": "Yellow warning of ice affecting London & South East England",
+     "text": "Yellow warning of ice affecting London & South East England: Bracknell Forest, Buckinghamshire, Hampshire, Milton Keynes, Oxfordshire, Reading, Southampton, West Berkshire, Windsor and Maidenhead, Wokingham valid from 1700 Fri 01 Jan to 1100 Sat 02 Jan.",
+     "link": "https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings#?date=2027-01-01&id=9641f778-d95d-4a7b-8ff3-5476a3f2cd55&referrer=rss",
+     "published": ""
+    }
+   ]
+  }
+ }
+}
